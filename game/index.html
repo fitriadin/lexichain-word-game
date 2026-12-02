@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lexichain — every word hands the next its first letter</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">L<span class="brand-link">↦</span>C</span>
+    <div class="brand-text">
+      <h1>Lexichain</h1>
+      <p>Every word hands the next its first letter.</p>
+    </div>
+  </div>
+  <div class="topbar-stats">
+    <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="hud-score">0</span></div>
+    <div class="stat"><span class="stat-label">Time</span><span class="stat-value" id="hud-time">2:00</span></div>
+    <div class="stat stat-multiplier"><span class="stat-label">Chain</span><span class="stat-value" id="hud-multiplier">×1</span></div>
+    <div class="stat"><span class="stat-label">Best</span><span class="stat-value" id="hud-best">0</span></div>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="stage" aria-label="Game board">
+    <div class="chain-banner" id="chain-banner">
+      <span class="chain-banner-label">Next word starts with</span>
+      <span class="chain-banner-letter" id="chain-letter">any letter</span>
+      <span class="chain-window"><span class="chain-window-fill" id="chain-window-fill"></span></span>
+    </div>
+
+    <div class="board-wrap" id="board-wrap">
+      <svg class="path-lines" id="path-lines" viewBox="0 0 400 400" aria-hidden="true">
+        <polyline id="path-polyline" points="" fill="none"></polyline>
+      </svg>
+      <div class="board" id="board" role="grid" aria-label="Letter board"></div>
+      <div class="float-score" id="float-score" hidden></div>
+    </div>
+
+    <div class="current-word-row">
+      <div class="current-word" id="current-word"><span class="current-word-placeholder">Trace a word…</span></div>
+      <div class="current-word-state" id="current-word-state"></div>
+    </div>
+    <p class="feedback" id="feedback" role="status"></p>
+
+    <div class="controls">
+      <button class="btn btn-primary" id="btn-submit" type="button">Submit word</button>
+      <button class="btn" id="btn-clear" type="button">Clear</button>
+      <button class="btn btn-hint" id="btn-hint" type="button">Hint (<span id="hint-count">3</span>)</button>
+      <button class="btn btn-quiet" id="btn-mute" type="button">Sound: on</button>
+    </div>
+    <p class="controls-note">Drag or click through neighbouring tiles · click the last tile again (or press Enter) to submit · Backspace steps back · Esc clears · typing letters works too.</p>
+  </section>
+
+  <aside class="panel" aria-label="Rules and progress">
+    <div class="panel-card rules-card">
+      <h2>How to play</h2>
+      <ol class="rules-list">
+        <li><strong>Trace words</strong> of 3+ letters through touching tiles (diagonals count, no tile twice).</li>
+        <li><strong>The chain rule:</strong> each new word must start with the <em>last letter</em> of the word before it.</li>
+        <li><strong>Keep the chain alive:</strong> score again within 20 seconds or the chain breaks and the multiplier resets to ×1.</li>
+        <li><strong>Score:</strong> letter points × length bonus (4 letters ×1.5, 5 ×2, 6+ ×3) × chain multiplier (up to ×5).</li>
+        <li><strong>Gold tile</strong> doubles a word's score. <strong>Pearl tile</strong> adds 5 seconds. You have 2 minutes.</li>
+      </ol>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-swatch legend-gold"></span>Gold ×2</span>
+        <span class="legend-item"><span class="legend-swatch legend-pearl"></span>Pearl +5s</span>
+        <span class="legend-item"><span class="legend-swatch legend-path"></span>Your path</span>
+      </div>
+    </div>
+
+    <div class="panel-card words-card">
+      <h2>Your chain <span class="words-count" id="words-count"></span></h2>
+      <p class="last-word" id="last-word">No words yet — the first word may start with any letter.</p>
+      <ol class="words-list" id="words-list"></ol>
+    </div>
+  </aside>
+
+  <div class="overlay" id="title-screen">
+    <div class="overlay-card">
+      <p class="overlay-kicker">A last-letter chain word game</p>
+      <h2 class="overlay-title">Lexichain</h2>
+      <p class="overlay-tagline">Every word hands the next its first letter.</p>
+      <p class="overlay-how">Trace words on the 5×5 board. Each word you bank sets the starting letter for the next — <strong>CAT → TOP → PIG → GUM</strong> — and every link raises your multiplier, up to ×5. Keep scoring within 20 seconds to hold the chain. Two minutes, one board that always has a word waiting.</p>
+      <button class="btn btn-primary btn-big" id="btn-play" type="button">Play</button>
+      <p class="overlay-best" id="title-best"></p>
+      <p class="overlay-controls">Mouse, touch or keyboard · drag through tiles, Enter submits · Hint reveals a word (3 per round)</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="end-screen" hidden>
+    <div class="overlay-card">
+      <p class="overlay-kicker">Time! Round over</p>
+      <h2 class="overlay-title">Your chain</h2>
+      <div class="end-stats">
+        <div class="end-stat"><span class="end-stat-value" id="end-score">0</span><span class="end-stat-label">Final score</span></div>
+        <div class="end-stat"><span class="end-stat-value" id="end-best-word">—</span><span class="end-stat-label">Best word</span></div>
+        <div class="end-stat"><span class="end-stat-value" id="end-longest">0</span><span class="end-stat-label">Longest chain</span></div>
+      </div>
+      <p class="end-chain" id="end-chain"></p>
+      <p class="overlay-best" id="end-best"></p>
+      <button class="btn btn-primary btn-big" id="btn-again" type="button">Play again</button>
+    </div>
+  </div>
+</main>
+
+<script src="src/dictionary.js"></script>
+<script src="src/tuning.js"></script>
+<script src="src/random.js"></script>
+<script src="src/board.js"></script>
+<script src="src/game-state.js"></script>
+<script src="src/sound.js"></script>
+<script src="src/render.js"></script>
+<script src="src/input.js"></script>
+<script src="src/scenes.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
